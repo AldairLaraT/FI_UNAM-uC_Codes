@@ -27,7 +27,7 @@
 
 
 /** -----------------------------------------------------------------------------------------------
- * Variables externas (parámetros)
+ * Variables externas
  */
 
 extern int error;                                                                                   /* Bandera ERROR */

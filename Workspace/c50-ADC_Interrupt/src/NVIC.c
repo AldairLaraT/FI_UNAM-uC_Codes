@@ -31,7 +31,7 @@
 
 
 /** -----------------------------------------------------------------------------------------------
- * Variables externas (parámetros)
+ * Variables externas
  */
 
 extern uint8_t pot_select;                                                                          /* Selección del potenciómetro */

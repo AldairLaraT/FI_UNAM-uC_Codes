@@ -30,7 +30,7 @@
 
 
 /** -----------------------------------------------------------------------------------------------
- * Variables externas (parámetros)
+ * Variables externas
  */
 
 extern uint32_t Bounce_Delay;                                                                       /* Valor de carga del SysTick para el retardo de rebote */
