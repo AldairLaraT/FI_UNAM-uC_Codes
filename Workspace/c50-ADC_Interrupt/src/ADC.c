@@ -50,43 +50,43 @@ void ADC0_SS1_Init(void) {
      * Inicialización y configuración del ADC
      */
 
-    /** 1.  Habilitar la señal de reloj del ADC y esperar a que se estabilice el reloj. */
+    /** 1.  Habilitar el reloj del ADC y esperar a que esté listo. */
     SYSCTL_RCGCADC_R |= 0x1;                                                                        /* R0: ADC Module 0 Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRADC_R & 0x1)) {}                                                              /* R0: ADC Module 0 Peripheral Ready -> ADC module 0 is ready for access */
 
-    /** 2.  Habilitar la señal de reloj de los GPIO y esperar a que se estabilice el reloj. */
+    /** 2.  Habilitar el reloj del GPIO y esperar a que esté listo. */
     SYSCTL_RCGCGPIO_R |= 0x0002;                                                                    /* R1: GPIO PortB Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRGPIO_R & 0x0002)) {}                                                          /* R1: GPIO PortB Peripheral Ready -> GPIO PortB is ready for access */
     SYSCTL_RCGCGPIO_R |= 0x0200;                                                                    /* R9: GPIO PortK Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRGPIO_R & 0x0200)) {}                                                          /* R9: GPIO PortK Peripheral Ready -> GPIO PortK is ready for access */
 
-    /** 3.  Habilitar las funciones alternas de hardware de los pines de los puertos GPIO. */
+    /** 3.  Habilitar la función alterna de los pines analógicos. */
     GPIO_PORTB_AHB_AFSEL_R |= 0x10;                                                                 /* PortB[4] => AFSEL: GPIO Alternate Function Select -> Alternate hardware function */
     GPIO_PORTK_AFSEL_R |= 0x02;                                                                     /* PortK[1] => AFSEL: GPIO Alternate Function Select -> Alternate hardware function */
 
-    /** 4.  Deshabilitar las funciones digitales de los pines de los puertos GPIO. */
+    /** 4.  Deshabilitar la función digital. */
     GPIO_PORTB_AHB_DEN_R &= ~0x10;                                                                  /* PortB[4] => DEN: Digital Enable -> Disabled */
     GPIO_PORTK_DEN_R &= ~0x02;                                                                      /* PortK[1] => DEN: Digital Enable -> Disabled */
 
-    /** 5.  Deshabilitar el circuito de aislamiento analógico de los pines de los puertos GPIO. */
+    /** 5.  Deshabilitar el circuito de aislamiento analógico. */
     GPIO_PORTB_AHB_AMSEL_R |= 0x10;                                                                 /* PortB[4] => GPIOAMSEL: Analog Mode Select -> Isolation disabled, analog function enabled */
     GPIO_PORTK_AMSEL_R |= 0x02;                                                                     /* PortK[1] => GPIOAMSEL: Analog Mode Select -> Isolation disabled, analog function enabled */
 
-    /** 6.  Si se requiere, configurar los niveles de prioridad de los secuenciadores de muestras. */
+    /** 6.  Opcional: configurar la prioridad de los secuenciadores de muestras. */
 
     /** ---------------------------------------
      * Configuración del secuenciador de muestras (SS)
      */
 
-    /** 1.  Asegurar que el secuenciador de muestras está deshabilitado. */
+    /** 1.  Deshabilitar el SS. */
     ADC0_ACTSS_R &= ~0x0002;                                                                        /* ADC0 => ASEN1: ADC SS1 Enable -> Disabled */
 
     /** 2.  Configurar el evento de disparo para el SS. */
     ADC0_EMUX_R = (ADC0_EMUX_R & ~0x00F0) | (0x0 << 4);                                             /* ADC0 => EM1: SS1 Trigger Select -> Processor */
 
-    /** 3.  Si se utiliza un generador PWM como fuente de disparo, especificar el módulo PWM. */
+    /** 3.  Si el disparo es por PWM, elegir el módulo. */
 
-    /** 4.  Para cada muestra en el SS, configurar la fuente de entrada de la señal analógica. */
+    /** 4.  Elegir la entrada de cada muestra. */
     ADC0_SSMUX1_R = (1 << 4) | (10 << 0);
         /** (1 << 4)    ->  ADC0 => SS1 MUX1: 2nd Sample Input Select -> 17
          *  (10 << 0)   ->  ADC0 => SS1 MUX0: 1st Sample Input Select -> 10
@@ -96,8 +96,7 @@ void ADC0_SS1_Init(void) {
          *  (0 << 0)    ->  ADC0 => SS1 EMUX0: 1st Sample Input Select -> The sample input is selected from AIN[15:0]
          */
 
-    /** 5.  Para cada muestra en el SS, configurar los bits de control correspondientes, asegurando
-     *      que el bit END de la última muestra esté habilitado. */
+    /** 5.  Configurar los bits de control de cada muestra, con END=1 en la última muestra. */
     ADC0_SSCTL1_R = ((ADC0_SSCTL1_R & ~0x00FF) | (0x6 << 4) | (0x0 << 0));
         /** (ADC0_SSCTL1_R & ~0x00FF)   ->  Máscara para limpiar los campos relacionados a la primer y segunda muestra.
          * (0x6 << 4)      Campos relacionados a la segunda muestra:
@@ -112,7 +111,7 @@ void ADC0_SS1_Init(void) {
          *     D0   = 0    ->  ADC0 => SS1 D0: 1st Sample Differential Input Select -> The analog inputs are not differentially sampled
          */
 
-    /** 6.  Si se utiliza interrupción, desenmascarar la interrupción local. */
+    /** 6.  Si hay interrupción, desenmascarar la interrupción local. */
     ADC0_IM_R |= 0x0002;                                                                            /* ADC0 => MASK1: SS1 Interrupt Mask -> Unmasked */
 
     /** 7.  Habilitar el SS. */

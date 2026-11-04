@@ -48,36 +48,35 @@ void ADC0_SS3_Init(void) {
      * Inicialización y configuración del ADC
      */
 
-    /** 1.  Habilitar la señal de reloj del ADC y esperar a que se estabilice el reloj. */
+    /** 1.  Habilitar el reloj del ADC y esperar a que esté listo. */
     SYSCTL_RCGCADC_R |= 0x1;                                                                        /* R0: ADC Module 0 Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRADC_R & 0x1)) {}                                                              /* R0: ADC Module 0 Peripheral Ready -> ADC module 0 is ready for access */
 
-    /** 2.  Habilitar la señal de reloj de los GPIO y esperar a que se estabilice el reloj. */
+    /** 2.  Habilitar el reloj del GPIO y esperar a que esté listo. */
 
-    /** 3.  Habilitar las funciones alternas de hardware de los pines de los puertos GPIO. */
+    /** 3.  Habilitar la función alterna de los pines analógicos. */
 
-    /** 4.  Deshabilitar las funciones digitales de los pines de los puertos GPIO. */
+    /** 4.  Deshabilitar la función digital. */
 
-    /** 5.  Deshabilitar el circuito de aislamiento analógico de los pines de los puertos GPIO. */
+    /** 5.  Deshabilitar el circuito de aislamiento analógico. */
 
-    /** 6.  Si se requiere, configurar los niveles de prioridad de los secuenciadores de muestras. */
+    /** 6.  Opcional: configurar la prioridad de los secuenciadores de muestras. */
 
     /** ---------------------------------------
      * Configuración del secuenciador de muestras (SS)
      */
 
-    /** 1.  Asegurar que el secuenciador de muestras está deshabilitado. */
+    /** 1.  Deshabilitar el SS. */
     ADC0_ACTSS_R &= ~0x0008;                                                                        /* ADC0 => ASEN3: ADC SS3 Enable -> Disabled */
 
     /** 2.  Configurar el evento de disparo para el SS. */
     ADC0_EMUX_R = (ADC0_EMUX_R & ~0xF000) | (0x0 << 12);                                            /* ADC0 => EM3: SS3 Trigger Select -> Processor */
 
-    /** 3.  Si se utiliza un generador PWM como fuente de disparo, especificar el módulo PWM. */
+    /** 3.  Si el disparo es por PWM, elegir el módulo. */
 
-    /** 4.  Para cada muestra en el SS, configurar la fuente de entrada de la señal analógica. */
+    /** 4.  Elegir la entrada de cada muestra. */
 
-    /** 5.  Para cada muestra en el SS, configurar los bits de control correspondientes, asegurando
-     *     que el bit END de la última muestra esté habilitado. */
+    /** 5.  Configurar los bits de control de cada muestra, con END=1 en la última muestra. */
     ADC0_SSCTL3_R = (ADC0_SSCTL3_R & ~0xF) | (0xE << 0);
         /** (ADC0_SSCTL3_R & ~0xF)      ->  Máscara para limpiar los campos relacionados a la primer muestra.
          * (0xE << 0)      Campos relacionados a la primera muestra:
@@ -87,7 +86,7 @@ void ADC0_SS3_Init(void) {
          *     D0   = 0    ->  ADC0 => SS3 D0: Sample Differential Input Select -> The analog inputs are not differentially sampled
          */
 
-    /** 6.  Si se utiliza interrupción, desenmascarar la interrupción local. */
+    /** 6.  Si hay interrupción, desenmascarar la interrupción local. */
 
     /** 7.  Habilitar el SS. */
     ADC0_ACTSS_R |= 0x0008;                                                                         /* ADC0 => ASEN3: ADC SS3 Enable -> Enabled */
