@@ -34,7 +34,7 @@
  */
 
 extern uint32_t Bounce_Delay;                                                                       /* Valor de carga del SysTick para el retardo de rebote */
-extern uint32_t PWM_DutyCycle;                                                                      /* Ciclo de trabajo de la señal PWM */
+extern uint32_t PWM_MatchValue;                                                                     /* Ciclo de trabajo de la señal PWM */
 
 
 /** -----------------------------------------------------------------------------------------------
@@ -57,19 +57,19 @@ void GPIO_PortJ_Handler(void) {
 
     /** Confirmar qué botón se presionó. */
     if (!(GPIO_PORTJ_AHB_DATA_R & 0x01)) {                                                          /* IF (SW1 -> on) */
-        if (PWM_DutyCycle < 14400) {
-            PWM_DutyCycle += 1600;
+        if (PWM_MatchValue > 1600) {
+            PWM_MatchValue -= 1600;
         }
     }
 
     if (!(GPIO_PORTJ_AHB_DATA_R & 0x02)) {                                                          /* IF (SW2 -> on) */
-        if (PWM_DutyCycle > 1600) {
-            PWM_DutyCycle -= 1600;
+        if (PWM_MatchValue < 14400) {
+            PWM_MatchValue += 1600;
         }
     }
 
     /** Actualizar el valor de comparación. */
-    TIMER2_TAPMR_R = (PWM_DutyCycle & 0x00FF0000) >> 16;                                            /* GPTM2 => TAPSMR: GPTM Timer A Prescale Match -> Loads the prescaler match value for Timer A */
-    TIMER2_TAMATCHR_R = (PWM_DutyCycle & 0xFFFF);                                                   /* GPTM2 => TAMR: GPTM TImer A Match -> Loads the match value for Timer A */
+    TIMER2_TAPMR_R = (PWM_MatchValue & 0x00FF0000) >> 16;                                            /* GPTM2 => TAPSMR: GPTM Timer A Prescale Match -> Loads the prescaler match value for Timer A */
+    TIMER2_TAMATCHR_R = (PWM_MatchValue & 0xFFFF);                                                   /* GPTM2 => TAMR: GPTM TImer A Match -> Loads the match value for Timer A */
 
 }

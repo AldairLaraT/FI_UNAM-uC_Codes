@@ -44,20 +44,20 @@
 
 void GPTM0A_OneShot_Init(uint32_t LoadValue) {
 
-    /**     Habilitar la señal de reloj del GPTM y esperar a que se estabilice el reloj. */
+    /** 0.  Habilitar el reloj del GPTM y esperar a que esté listo. */
     SYSCTL_RCGCTIMER_R |= 0x01;                                                                     /* R0: 16/32-Bit GPTM0 Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRTIMER_R & 0x01)) {}                                                           /* R0: 16/32-Bit GPTM0 Peripheral Ready -> 16/32-Bit GPTM2 is ready for access */
 
-    /** 1.  Asegurar que el GPTM está deshabilitado. */
+    /** 1.  Deshabilitar el GPTM. */
     TIMER0_CTL_R &= ~0x01;                                                                          /* GPTM0 => TAEN: GPTM Timer A Enable -> Disabled */
 
-    /** 2.  Configurar la operación global del GPTM. */
+    /** 2.  Configurar la operación global. */
     TIMER0_CFG_R = 0x00;                                                                            /* GPTM0 => GPTMCFG: GPTM Configuration -> 32-bit timer configuration */
 
-    /** 3.  Seleccionar el modo de operación del GPTM. */
+    /** 3.  Seleccionar el modo de operación. */
     TIMER0_TAMR_R |= 0x01;                                                                          /* GPTM0 => TAMR: GPTM Timer A Mode -> One-Shot Timer mode */
 
-    /** 4.  De manera opcional, configurar el modo de operación del GPTM. */
+    /** 4.  Opcional: opciones del modo. */
     TIMER0_TAMR_R = (TIMER0_TAMR_R & ~0x00F0) | (0x0 << 4);
         /** (TIMER0_TAMR_R & ~0x00F0)   ->  Máscara para limpiar los campos relacionados a la configuración del temporizador en modo one-shot.
          * (0x0 << 4)      Campos de configuración:
@@ -67,10 +67,10 @@ void GPTM0A_OneShot_Init(uint32_t LoadValue) {
          *     TACDIR  = 0 ->  GPTM0 => TACDIR: GPTM Timer A Match Count Direction -> The timer counts down
          */
 
-    /** 5.  Cargar el valor inicial del GPTM y el preescalador. */
+    /** 5.  Cargar el valor inicial/final y el preescalador. */
     TIMER0_TAILR_R = LoadValue;                                                                     /* GPTM0 => TAILR: GPTM Timer A Interval Load Register -> Loads the counter for Timer A */
 
-    /** 6.  Si se utiliza interrupción, desenmascarar la interrupción local. */
+    /** 6.  Si hay interrupción, desenmascarar la interrupción local. */
     TIMER0_IMR_R |= 0x01;                                                                           /* GPTM0 => TATOIM: GPTM Timer A Time-Out Interrupt Mask -> Interrupt unmasked */
 
     /** ---------------------------------------

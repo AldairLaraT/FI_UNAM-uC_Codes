@@ -44,30 +44,30 @@
 
 void GPIO_PortJ_Init(void) {
 
-    /** 1.  Habilitar la señal de reloj del GPIO y esperar a que se estabilice el reloj. */
+    /** 1.  Habilitar el reloj del GPIO y esperar a que esté listo. */
     SYSCTL_RCGCGPIO_R |= 0x0100;                                                                    /* R8: GPIO PortJ Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRGPIO_R & 0x0100)) {}                                                          /* R8: GPIO PortJ Peripheral Ready -> GPIO PortJ is ready for access */
 
-    /** 2.  Configurar la dirección de los pines del puerto GPIO. */
+    /** 2.  Configurar la dirección. */
     GPIO_PORTJ_AHB_DIR_R &= ~0x03;                                                                  /* PortJ[1,0] => DIR: GPIO Data direction -> Input */
 
-    /** 3.  Deshabilitar las funciones alternas de hardware de los pines de los puertos GPIO. */
+    /** 3.  Deshabilitar la función alterna. */
 
-    /** 4.  Configurar los modos de controlador extendidos. */
+    /** 4.  Configurar el modo de controlador extendido. */
 
-    /** 5.  Configurar el driver de 4mA de los pines del puerto GPIO. */
+    /** 5.  Configurar el driver de 4mA. */
 
-    /** 6.  Configurar el driver de 8mA de los pines del puerto GPIO. */
+    /** 6.  Configurar el driver de 8mA. */
 
-    /** 7.  Configurar el driver de 12mA de los pines del puerto GPIO. */
+    /** 7.  Configurar el driver de 12mA. */
 
-    /** 8.  Configurar como open drain y las resistencias de pull-up / pull-down. */
+    /** 8.  Configurar como open drain y la resistencia de pull-up / pull-down. */
     GPIO_PORTJ_AHB_PUR_R |= 0x03;                                                                   /* PortJ[1,0] => PUE: Pad Weak Pull-Up Enable -> Enabled */
 
     /** 9.  Habilitar las funciones digitales de los pines del puerto GPIO. */
     GPIO_PORTJ_AHB_DEN_R |= 0x03;                                                                   /* PortJ[1,0] => DEN: Digital Enable -> Enabled */
 
-    /** 10. Si se utiliza interrupción, configurar la sensibilidad y el tipo de evento. Además de
+    /** 10. Si hay interrupción, configurar la sensibilidad y el tipo de evento. Además de
      *      desenmascarar la interrupción local. */
     GPIO_PORTJ_AHB_IS_R &= ~0x03;                                                                   /* PortJ[1,0] => IS: Interrupt Sense -> Edge-sensitive */
     GPIO_PORTJ_AHB_IBE_R &= ~0x03;                                                                  /* PortJ[1,0] => IBE: Interrupt Both Edges -> Controlled by GPIO_IEV */
