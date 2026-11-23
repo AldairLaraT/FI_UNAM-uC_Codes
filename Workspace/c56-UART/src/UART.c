@@ -49,27 +49,24 @@ void UART0_Init(void) {
      * Habilitación
      */
 
-    /** 1.  Habilitar la señal de reloj del UART y esperar a que se estabilice el reloj. */
+    /** 1.  Habilitar el reloj del UART y esperar a que esté listo. */
     SYSCTL_RCGCUART_R |= 0x01;                                                                      /* R0: UART0 Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRUART_R & 0x01)) {}                                                            /* R0: UART0 Peripheral Ready -> UART0 is ready for access */
 
-    /** 2.  Habilitar la señal de reloj del GPIO y esperar a que se estabilice el reloj. */
+    /** 2.  Habilitar el reloj del GPIO y esperar a que esté listo. */
     SYSCTL_RCGCGPIO_R |= 0x0001;                                                                    /* R0: GPIO PortA Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRGPIO_R & 0x0001)) {}                                                          /* R0: GPIO PortA Peripheral Ready -> GPIO PortA is ready for access */
 
-    /** 3.  Habilitar las funciones alternas de hardware de los pines de los puertos GPIO. */
+    /** 3.  Habilitar la función alterna. */
     GPIO_PORTA_AHB_AFSEL_R |= 0x03;                                                                 /* PortA[1:0] => AFSEL: Alternate Function Select -> Alternate hardware function */
 
-    /** 4.  Configurar el nivel de corriente y/o el slew rate de los pines de los puertos GPIO. */
+    /** 4.  Opcional: configurar el nivel de corriente y/o el slew rate. */
 
-    /** 5.  Seleccionar las funciones alternas de hardware de los pines del puerto GPIO. */
+    /** 5.  Seleccionar las funciones alternas de UnRx y UnTx. */
     GPIO_PORTA_AHB_PCTL_R = (GPIO_PORTA_AHB_PCTL_R & ~0x000000FF) | (1 << 4) | (1 << 0);            /* PortA[1:0] => PMC1/0: Port Mux Control 1/0 -> UART0_Rx/UART0_Tx */
 
-    /** 6.  Habilitar las funciones digitales de los pines de los puertos GPIO. */
+    /** 6.  Habilitar la función digital. */
     GPIO_PORTA_AHB_DEN_R |= 0x03;                                                                   /* PortA[1:0] => DEN: Digital Enable -> Enabled */
-
-    /**     Si se utiliza interrupción, configurar el nivel de la FIFO de recepción y desenmascarar
-     *      la interrupción local. */
 
     /** ---------------------------------------
      * Configuración
@@ -81,7 +78,7 @@ void UART0_Init(void) {
     /** 2.  Cargar la parte entera del baud rate divisor. */
     UART0_IBRD_R = 8;                                                                               /* UART0 => DIVINT: Integer Baud-Rate Divisor */
 
-    /** 3.  Cargar la parte decimal del baud rate divisor. */
+    /** 3.  Cargar la parte fraccionaria del baud rate divisor. */
     UART0_FBRD_R = 44;                                                                              /* UART0 => DIVFRAC: Fractional Baud-Rate Divisor */
 
     /** 4.  Configurar la trama de datos. */
@@ -96,16 +93,19 @@ void UART0_Init(void) {
          *     BRK  = 0    ->  UART0 => BRK: UART Send Break -> Normal use
          */
 
-    /** 5.  Configurar la fuente de reloj del UART. */
+    /** 5.  Configurar la fuente de reloj. */
     UART0_CC_R = 0x5;                                                                               /* UART0 => CS: UART Baud Clock Source -> Alternate clock source as defined by ALTCLKCFG (default: PIOSC) */
 
-    /** 6.  De manera opcional, configurar el canal uDMA y habilitar las funciones del DMA. */
+    /** 6.  Opcional: configurar el canal uDMA y habilitar las funciones del DMA. */
 
     /** ---------------------------------------
      * Interrupción
      */
 
-    /** Configurar el nivel de la FIFO de recepción. */
+    /**     Si hay interrupción, configurar el nivel de FIFO de recepción, desenmascarar la
+     *      interrupción local, configurar prioridad y habilitar interrupción. */
+
+    /** Configurar el nivel de FIFO de recepción. */
     UART0_IFLS_R = (UART0_IFLS_R & ~(0x7 << 3)) | (0x0 << 3);                                       /* UART0 => RXIFLSEL: UART Receive Interrupt FIFO Level Select -> RX FIFO >= 1/8 full */
 
     /** Desenmascarar la interrupción local. */

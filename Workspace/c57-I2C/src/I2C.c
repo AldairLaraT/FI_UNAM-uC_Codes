@@ -48,24 +48,24 @@ void I2C0_Init(void) {
      * Habilitación
      */
 
-    /** 1.  Habilitar la señal de reloj del I2C y esperar a que se estabilice el reloj. */
+    /** 1.  Habilitar el reloj del I2C y esperar a que esté listo. */
     SYSCTL_RCGCI2C_R |= 0x01;                                                                       /* R0: I2C0 Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRI2C_R & 0x01)) {}                                                             /* R0: I2C0 Peripheral Ready -> I2C0 is ready for access */
 
-    /** 2.  Habilitar la señal de reloj del GPIO y esperar a que se estabilice el reloj. */
+    /** 2.  Habilitar el reloj del GPIO y esperar a que esté listo. */
     SYSCTL_RCGCGPIO_R |= 0x0002;                                                                    /* R1: GPIO PortB Run Mode Clock Gating Control -> Enabled */
     while (!(SYSCTL_PRGPIO_R & 0x0002)) {}                                                          /* R1: GPIO PortB Peripheral Ready -> GPIO PortB is ready for access */
 
-    /** 3.  Habilitar las funciones alternas de hardware de los pines de los puertos GPIO. */
+    /** 3.  Habilitar la función alterna. */
     GPIO_PORTB_AHB_AFSEL_R |= 0x0C;                                                                 /* PortB[3:2] => AFSEL: Alternate Function Select -> Alternate hardware function */
 
     /** 4.  Configurar el GPIO correspondiente a SDA como open drain. */
     GPIO_PORTB_AHB_ODR_R |= 0x08;                                                                   /* PortB[3] => ODE: Output Pad Open Drain Enable -> Enabled */
 
-    /** 5.  Seleccionar las funciones alternas de hardware de los pines del puerto GPIO. */
+    /** 5.  Seleccionar las funciones alternas de I2CnSCL y I2CnSDA. */
     GPIO_PORTB_AHB_PCTL_R = (GPIO_PORTB_AHB_PCTL_R & ~0x0000FF00) | (2 << 12) | (2 << 8);           /* PortB[3:2] => PMC3/2: Port Mux Control 3/2 -> I2C0_SDA/I2C0_SCL */
 
-    /**     Habilitar las funciones digitales de los pines de los puertos GPIO. */
+    /**     Habilitar la función digital. */
     GPIO_PORTB_AHB_DEN_R |= 0x0C;                                                                   /* PortB[3:2] => DEN: Digital Enable -> Enabled */
 
     /** 6.  Configurar el I2C como maestro. */
