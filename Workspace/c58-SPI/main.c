@@ -43,6 +43,7 @@ int main (void) {
     GPIO_PortF_Init();                                                                              /* Inicialización y configuración del puerto GPIO F */
     GPIO_PortJ_Init();                                                                              /* Inicialización y configuración del puerto GPIO J */
     GPIO_PortN_Init();                                                                              /* Inicialización y configuración del puerto GPIO N */
+    SSI0_Init();                                                                                    /* Inicialización y configuración del SSI0 */
 
     while (1) {
 
