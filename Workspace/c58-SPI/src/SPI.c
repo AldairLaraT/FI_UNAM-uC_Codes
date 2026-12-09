@@ -98,3 +98,50 @@ void SSI0_Init(void) {
     SSI0_CR1_R |= 0x02;                                                                             /* SSI0 => SSE: QSSI Synchronous Serial Port Enable -> Enabled */
 
 }
+
+/** -------------------------------------------
+ * Función:     SSI0_Busy_wait
+ * Descripción: Esperar a que termine la última operación y el controlador SSI0 esté libre.
+ */
+
+void SSI0_Busy_wait() {
+
+    /** Esperar a que el controlador SSI0 esté libre. */
+    while (SSI0_SR_R & 0x10) {}                                                                     /* SSI0 => BSY: QSSI Busy Bit -> The QSSI is idle */
+
+}
+
+/** -------------------------------------------
+ * Función:     SSI0_TRANSMIT
+ * Descripción: Transmisión de un dato con SSI0.
+ */
+
+void SSI0_TRANSMIT(uint8_t Data) {
+
+    /**
+     * De acuerdo con el datasheet del MCP41010, se debe enviar un dato de 16 bits con la siguiente
+     * estructura:
+     *
+     *  [15:12]  Command Selection Bits
+     *      0x0 | None:       No Command will be executed.
+     *      0x1 | Write Data: Write the data contained in Data Byte to the potentiometer.
+     *      0x2 | Shutdown:   Potentiometer determined by potentiometer selection bits will enter Shutdown Mode.
+     *      0x3 | None:       No Command will be executed.
+     *
+     *  [11:8]   Potentiometer Selection Bits
+     *      0x0 | Dummy Code:       No Command will be executed.
+     *      0x1 | Command executed on Potentiometer 0.
+     *      0x2 | Command executed on Potentiometer 1.
+     *      0x3 | Command executed on both Potentiometers.
+     *
+     *  [7:0]    Data Byte
+     *
+     * NOTAS:
+     *  1. Command Selection Bits -> En este código siempre se usa el comando "Write Data".
+     *  2. Potentiometer Selection Bits -> Al usar el MCP41010 que contiene solo un potenciómetro,
+     *                                     siempre se ejecuta el comando en el potenciómetro 0.
+     */
+
+    SSI0_DR_R = (0x1000 | 0x0100 | Data);                                                           /* SSI0 => DATA: QSSI Receive/Transmit Data */
+
+}

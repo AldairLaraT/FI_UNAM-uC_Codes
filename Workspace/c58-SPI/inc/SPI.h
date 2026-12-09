@@ -45,6 +45,8 @@
  */
 
 void SSI0_Init();                                                                                   /* Inicialización y configuración del SSI0 */
+void SSI0_Busy_wait();                                                                              /* Esperar a que termine la última operación y el controlador SSI0 esté libre */
+void SSI0_TRANSMIT(uint8_t Data);                                                                   /* Transmisión de un dato con SSI0 */
 
 
 #endif                                                                                              /* SPI_H */
