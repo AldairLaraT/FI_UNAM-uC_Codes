@@ -55,14 +55,14 @@ void GPIO_PortJ_Handler(void) {
 
     /** Confirmar qué botón se presionó. */
     if (!(GPIO_PORTJ_AHB_DATA_R & 0x01)) {                                                          /* IF (SW1 -> on) */
-        if (Counter_aux < 4) {
-            Counter_aux++;
+        if (Counter_aux > 1) {
+            Counter_aux--;
         }
     }
 
     if (!(GPIO_PORTJ_AHB_DATA_R & 0x02)) {                                                          /* IF (SW2 -> on) */
-        if (Counter_aux > 1) {
-            Counter_aux--;
+        if (Counter_aux < 4) {
+            Counter_aux++;
         }
     }
 
