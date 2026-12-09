@@ -54,14 +54,14 @@ void SSI0_Init(void) {
     while (!(SYSCTL_PRGPIO_R & 0x0001)) {}                                                          /* R0: GPIO PortA Peripheral Ready -> GPIO PortA is ready for access */
 
     /** 3.  Habilitar la función alterna. */
-    GPIO_PORTA_AHB_AFSEL_R |= 0x3C;                                                                 /* PortA[5:2] => AFSEL: Alternate Function Select -> Alternate hardware function */
+    GPIO_PORTA_AHB_AFSEL_R |= 0x1C;                                                                 /* PortA[4:2] => AFSEL: Alternate Function Select -> Alternate hardware function */
 
-    /** 4.  Seleccionar las funciones alternas de SSInClk, SSInFss, SSInXDAT0 y SSInXDAT1. */
+    /** 4.  Seleccionar las funciones alternas de SSInClk, SSInFss y SSInXDAT0 (SSInXDAT1 no se usa). */
     GPIO_PORTA_AHB_PCTL_R =
-        (GPIO_PORTA_AHB_PCTL_R & ~0x00FFFF00) | (15 << 20) | (15 << 16) | (15 << 12) | (15 << 8);   /* PortA[5:2] => PMC[5:2]: Port Mux Control 5..2 -> SSI0Clk/SSI0Fss/SSI0XDAT0/SSI0XDAT1 */
+        (GPIO_PORTA_AHB_PCTL_R & ~0x000FFF00) | (15 << 16) | (15 << 12) | (15 << 8);                /* PortA[4:2] => PMC[4:2]: Port Mux Control 5..2 -> SSI0Clk/SSI0Fss/SSI0XDAT0/SSI0XDAT1 */
 
     /** 5.  Habilitar la función digital. */
-    GPIO_PORTA_AHB_DEN_R |= 0x3C;                                                                   /* PortA[5:2] => DEN: Digital Enable -> Enabled */
+    GPIO_PORTA_AHB_DEN_R |= 0x1C;                                                                   /* PortA[4:2] => DEN: Digital Enable -> Enabled */
 
     /**     Si la polaridad en reposo del reloj es "alto" (SPO = 1), habilitar la resistencia de
      *      pull-up en el pin SSInClk. */
@@ -83,7 +83,7 @@ void SSI0_Init(void) {
     SSI0_CPSR_R = 2;                                                                                /* SSI0 => CPSDVSR: QSSI Clock Prescale Divisor */
 
     /** 5.  Configurar las funciones del protocolo. */
-    SSI0_CR0_R = (SSI0_CR0_R & ~0xFFFF) | (0x3 << 5) | (1 << 4);
+    SSI0_CR0_R = (SSI0_CR0_R & ~0xFFFF) | (1 << 8) | (0xF << 0);
         /** (SSI0_CR0_R & ~0xFFFF)      ->  Máscara para limpiar los campos de configuración.
          *     SCR = 1     -> SSI0 => SCR: QSSI Serial Clock Rate
          *     SPH = 0     -> SSI0 => SPH: QSSI Serial Clock Phase -> Data is captured on the first clock edge transition
@@ -142,6 +142,7 @@ void SSI0_TRANSMIT(uint8_t Data) {
      *                                     siempre se ejecuta el comando en el potenciómetro 0.
      */
 
+    SSI0_Busy_wait();                                                                               /* Esperar a que termine la última operación y el controlador SSI0 esté libre */
     SSI0_DR_R = (0x1000 | 0x0100 | Data);                                                           /* SSI0 => DATA: QSSI Receive/Transmit Data */
 
 }

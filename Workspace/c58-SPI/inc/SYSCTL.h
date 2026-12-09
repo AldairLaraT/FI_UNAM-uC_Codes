@@ -31,8 +31,10 @@
  * Definiciones y macros
  * System Control (SYSCTL) registers                                                                   pp.247   Register map
  */
+#define SYSCTL_RCGCTIMER_R          (*((volatile uint32_t *)0x400FE604))                            /* pp.380   16/32-Bit General-Purpose Timer Run Mode Clock Gating Control */
 #define SYSCTL_RCGCGPIO_R           (*((volatile uint32_t *)0x400FE608))                            /* pp.382   GPIO Run Mode Clock Gating Control */
 #define SYSCTL_RCGCSSI_R            (*((volatile uint32_t *)0x400FE61C))                            /* pp.390   Synchronous Serial Interface Run Mode Clock Gating Control */
+#define SYSCTL_PRTIMER_R            (*((volatile uint32_t *)0x400FEA04))                            /* pp.497   16/32-Bit General-Purpose Timer Peripheral Ready */
 #define SYSCTL_PRGPIO_R             (*((volatile uint32_t *)0x400FEA08))                            /* pp.499   GPIO Peripheral Ready */
 #define SYSCTL_PRSSI_R              (*((volatile uint32_t *)0x400FEA1C))                            /* pp.507   Synchronous Serial Interface Peripheral Ready */
 

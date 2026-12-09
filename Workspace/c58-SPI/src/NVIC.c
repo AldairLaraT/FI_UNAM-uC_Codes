@@ -29,7 +29,10 @@
  * Variables externas
  */
 
+volatile extern uint8_t Potentiometer_Data;
+volatile extern uint8_t Potentiometer_Step;
 extern uint32_t Bounce_Delay;                                                                       /* Valor de carga del SysTick para el retardo de rebote */
+extern int Counter_aux;
 
 
 /** -----------------------------------------------------------------------------------------------
@@ -52,9 +55,44 @@ void GPIO_PortJ_Handler(void) {
 
     /** Confirmar qué botón se presionó. */
     if (!(GPIO_PORTJ_AHB_DATA_R & 0x01)) {                                                          /* IF (SW1 -> on) */
+        if (Counter_aux < 4) {
+            Counter_aux++;
+        }
     }
 
     if (!(GPIO_PORTJ_AHB_DATA_R & 0x02)) {                                                          /* IF (SW2 -> on) */
+        if (Counter_aux > 1) {
+            Counter_aux--;
+        }
+    }
+
+    /** Calcular el incremento aplicado al valor del potenciómetro. */
+    Potentiometer_Data = 0;
+    Potentiometer_Step = 1 << Counter_aux;
+
+    /** Encender el LED correspondiente al incremento. */
+    GPIO_PORTN_DATA_R = 0x00;                                                                       /* LED D1, D2 -> off */
+    GPIO_PORTF_AHB_DATA_R = 0x00;                                                                   /* LED D3, D4 -> off */
+
+    switch (Counter_aux) {
+        case 1:
+            GPIO_PORTN_DATA_R |= 0x02;
+            break;
+
+        case 2:
+            GPIO_PORTN_DATA_R |= 0x01;
+            break;
+
+        case 3:
+            GPIO_PORTF_AHB_DATA_R  |= 0x10;
+            break;
+
+        case 4:
+            GPIO_PORTF_AHB_DATA_R  |= 0x01;
+            break;
+
+        default:
+            break;
     }
 
 }
