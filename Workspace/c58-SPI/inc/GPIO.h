@@ -31,6 +31,10 @@
  * Definiciones y macros
  * General-Purpose Input/Output (GPIO) registers                                                       pp.757   Register map
  */
+    /** GPIO Port A (PortA) */
+#define GPIO_PORTA_AHB_AFSEL_R      (*((volatile uint32_t *)0x40058420))                            /* pp.770   GPIO Alternate Function Select */
+#define GPIO_PORTA_AHB_DEN_R        (*((volatile uint32_t *)0x4005851C))                            /* pp.781   GPIO Digital Enable */
+#define GPIO_PORTA_AHB_PCTL_R       (*((volatile uint32_t *)0x4005852C))                            /* pp.787   GPIO Port Control */
     /** GPIO Port F (PortF) */
 #define GPIO_PORTF_AHB_DATA_R       (*((volatile uint32_t *)0x4005D044))                            /* pp.759   GPIO Data >> PortF[4,0] unmasked */
 #define GPIO_PORTF_AHB_DIR_R        (*((volatile uint32_t *)0x4005D400))                            /* pp.760   GPIO Direction */

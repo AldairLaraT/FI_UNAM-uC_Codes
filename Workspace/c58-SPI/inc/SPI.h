@@ -37,6 +37,7 @@
 #define SSI0_DR_R                   (*((volatile uint32_t *)0x40008008))                            /* pp.1249  QSSI Data */
 #define SSI0_SR_R                   (*((volatile uint32_t *)0x4000800C))                            /* pp.1250  QSSI Status */
 #define SSI0_CPSR_R                 (*((volatile uint32_t *)0x40008010))                            /* pp.1252  QSSI Clock Prescale */
+#define SSI0_CC_R                   (*((volatile uint32_t *)0x40008FC8))                            /* pp.1262  QSSI Clock Configuration */
 
 
 /** -----------------------------------------------------------------------------------------------
