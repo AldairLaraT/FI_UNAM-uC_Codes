@@ -8,8 +8,9 @@
  *
  * Tema 09:     Periféricos
  * Código 58:   Serial Peripheral Interface (SPI)
- * Descripción: Código en lenguaje C que utiliza el módulo SSI0 (PA[4,3,2]) con velocidad ...
- *              para comunicarse con un potenciómetro digital MCP41010.
+ * Descripción: Código en lenguaje C que utiliza el módulo SSI0 (PA[4,3,2]) con velocidad de 4 MHz
+ *              para comunicarse con un potenciómetro digital MCP41010 y generar una señal rampa con
+ *              frecuencia configurable.
  *
  * Tarjeta de desarrollo:       EK-TM4C1294XL Evaluation board
  */
